@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172554">
+<title>ExtraPlanning</title>
+<style>
+/* --- VARIABLES & RESET --- */
+:root {
+  --primary: #2563eb; --primary-dark: #1e40af; --primary-light: #dbeafe;
+  --navy: #172554; --ink: #1e293b; --muted: #64748b; --bg: #f8fafc;
+  --success: #15803d; --success-bg: #dcfce7;
+  --danger: #b91c1c; --danger-bg: #fee2e2;
+  --warning: #a16207; --warning-bg: #fef3c7;
+  --radius: 16px; --shadow: 0 4px 12px rgb(0 0 0 / 0.05);
+  --font: system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); padding-bottom: 80px; }
+h1, h2, h3 { margin: 0 0 8px; color: var(--navy); }
+p { margin: 0 0 12px; }
+a { color: var(--primary); text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font: inherit; width: 100%; }
+
+/* --- LAYOUT & COMPONENTS --- */
+header { background: var(--navy); color: white; padding: 16px; position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgb(0 0 0 / 0.2); }
+.brand { font-size: 20px; font-weight: 800; }
+.brand span { color: #93c5fd; }
+main { max-width: 800px; margin: 0 auto; padding: 20px 16px; }
+.card { background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+
+/* --- BUTTONS & INPUTS --- */
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 12px; font-weight: 700; transition: 0.2s; gap: 8px; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-soft { background: #eef2ff; color: var(--primary); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); }
+.btn-success { background: var(--success-bg); color: var(--success); }
+.btn-block { width: 100%; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.input { padding: 14px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; transition: 0.2s; }
+.input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+/* --- BADGES & TAGS --- */
+.tag { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
+.tag-green { background: var(--success-bg); color: var(--success); }
+.tag-red { background: var(--danger-bg); color: var(--danger); }
+.tag-blue { background: var(--primary-light); color: var(--primary); }
+.tag-amber { background: var(--warning-bg); color: var(--warning); }
+
+/* --- LISTS & ITEMS --- */
+.person-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+.person-item:last-child { border-bottom: 0; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+.vehicle-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 12px; background: #fff; }
+.vehicle-card.mine { border: 2px solid var(--primary); background: #eff6ff; }
+.capacity-bar { height: 6px; background: #e2e8f0; border-radius: 3px; margin: 8px 0; overflow: hidden; }
+.capacity-fill { height: 100%; background: var(--primary); }
+
+/* --- CHAT & MODAL --- */
+.chat-panel { position: fixed; inset: 0; background: white; z-index: 100; display: flex; flex-direction: column; }
+.chat-header { padding: 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: var(--navy); color: white; }
+.chat-body { flex: 1; overflow-y: auto; padding: 16px; background: #f8fafc; }
+.chat-input-area { padding: 12px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; background: white; }
+.modal-backdrop { position: fixed; inset: 0; background: rgb(15 23 42 / 0.6); z-index: 200; display: grid; place-items: center; padding: 20px; backdrop-filter: blur(4px); }
+.modal { background: white; width: 100%; max-width: 400px; padding: 24px; border-radius: 20px; text-align: center; }
+
+/* --- UTILS --- */
+.hidden { display: none !important; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: white; padding: 12px 24px; border-radius: 50px; z-index: 300; font-weight: 600; box-shadow: 0 10px 30px rgb(0 0 0 / 0.2); transition: 0.3s; opacity: 0; pointer-events: none; }
+.toast.show { opacity: 1; bottom: 40px; }
+@media (min-width: 650px) { body { padding-bottom: 20px; } .chat-panel { inset: auto; top: 80px; right: 20px; bottom: 20px; width: 380px; border-radius: 16px; box-shadow: 0 20px 50px rgb(0 0 0 / 0.2); border: 1px solid #e2e8f0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Extra<span>Planning</span></div>
+  <div style="display:flex;gap:8px">
+    <button id="refreshBtn" class="btn-soft" style="padding:8px 12px;border-radius:8px">↻</button>
+    <button id="logout" class="btn-soft hidden" style="padding:8px 12px;border-radius:8px">Déco</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Le contenu est injecté ici par JS -->
+  <div class="card"><h1>Bienvenue 👋</h1><p class="muted">Chargement de l'application...</p></div>
+</main>
+
+<div id="toast" class="toast">Message</div>
+
+<script type="module">
+/* --- CONFIG & STATE --- */
+const API_URL = "https://TON_PROJET.deno.dev"; // ⚠️ REMPLACE PAR TON URL DENO DEPLOY
+let state = { token: localStorage.getItem("xp_session"), me: null, events: [], people: [], groups: [], view: "login" };
+const $ = id => document.getElementById(id);
+
+/* --- UTILS --- */
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+function fmtDate(d) {
+  return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+async function api(action, data = {}) {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + (state.token || "") },
+      body: JSON.stringify({ action, ...data })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "Erreur serveur");
+    return json;
+  } catch (e) {
+    toast(e.message);
+    throw e;
+  }
+}
+
+/* --- VIEWS --- */
+function render() {
+  const app = $("app");
+  if (!state.me) return loginView(app);
+  if (state.me.role === "manager") managerView(app);
+  else extraView(app);
+}
+
+function loginView(app) {
+  app.innerHTML = `
+    <div class="card" style="max-width:400px;margin:40px auto;text-align:center">
+      <h1>Connexion</h1><p class="muted">Accès sécurisé par code PIN</p>
+      <div class="field"><label>Prénom</label><input id="loginName" class="input" placeholder="Ex: Jean"></div>
+      <div class="field"><label>Code PIN</label><input id="loginPin" class="input" type="password" inputmode="numeric" placeholder="••••••"></div>
+      <button class="btn btn-primary btn-block" id="loginBtn">Entrer</button>
+      <details style="margin-top:20px;text-align:left"><summary class="muted" style="cursor:pointer;font-size:13px">Première installation (Responsable)</summary>
+        <div class="field" style="margin-top:15px"><label>Clé de configuration</label><input id="setupKey" class="input" type="password"></div>
+        <div class="grid"><input id="setupName" class="input" placeholder="Prénom Responsable"><input id="setupPin" class="input" type="password" placeholder="PIN"></div>
+        <button class="btn btn-soft btn-block" style="margin-top:10px" id="setupBtn">Créer le compte</button>
+      </details>
+    </div>`;
+  $("loginBtn").onclick = async () => {
+    try {
+      const { token } = await api("login", { name: $("loginName").value, pin: $("loginPin").value });
+      state.token = token; localStorage.setItem("xp_session", token);
+      await bootstrap();
+    } catch (e) {}
+  };
+  $("setupBtn").onclick = async () => {
+    try {
+      const { token } = await api("setup", { name: $("setupName").value, pin: $("setupPin").value, secret: $("setupKey").value });
+      state.token = token; localStorage.setItem("xp_session", token);
+      await bootstrap();
+    } catch (e) {}
+  };
+}
+
+function managerView(app) {
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = state.events.filter(e => e.date >= today).sort((a,b) => a.date.localeCompare(b.date));
+  
+  let html = `
+    <div class="row" style="margin-bottom:20px">
+      <div><h1>Espace Responsable</h1><p class="muted">Bonjour ${esc(state.me.first_name)}</p></div>
+      <button class="btn btn-primary" id="createGroupBtn">＋ Nouveau Groupe</button>
+    </div>
+    <div class="grid" style="margin-bottom:20px">
+      <div class="card" style="margin:0"><h3>${state.events.length}</h3><p class="muted">Prestations</p></div>
+      <div class="card" style="margin:0"><h3>${state.people.length}</h3><p class="muted">Extras</p></div>
+    </div>
+    <h2>À venir</h2>
+    ${upcoming.length ? upcoming.map(e => eventCard(e, true)).join("") : '<div class="card"><p class="muted">Aucune prestation prévue.</p></div>'}
+    
+    <h2 style="margin-top:30px">Historique</h2>
+    ${state.events.filter(e => e.date < today).length ? state.events.filter(e => e.date < today).map(e => eventCard(e, false)).join("") : '<p class="muted">Rien dans l\'historique.</p>'}
+  `;
+  app.innerHTML = html;
+  bindManagerActions();
+}
+
+function extraView(app) {
+  const today = new Date().toISOString().slice(0, 10);
+  const myEvents = state.events.filter(e => e.recipients?.some(r => r.id === state.me.id));
+  
+  let html = `
+    <div class="row" style="margin-bottom:20px">
+      <div><h1>Mon Espace</h1><p class="muted">Bonjour ${esc(state.me.first_name)}</p></div>
+    </div>
+    ${state.groups.filter(g => g.members?.some(m => m.id === state.me.id)).length ? `
+      <h2>Disponibilités Journées</h2>
+      ${state.groups.map(g => groupCard(g)).join("")}
+    ` : ''}
+    <h2 style="margin-top:20px">Mes Prestations</h2>
+    ${myEvents.length ? myEvents.map(e => eventCard(e, false, true)).join("") : '<div class="card"><p class="muted">Aucune demande reçue.</p></div>'}
+  `;
+  app.innerHTML = html;
+  bindExtraActions();
+}
+
+/* --- COMPONENTS --- */
+function eventCard(e, isManager, isExtraView = false) {
+  const status = e.published ? "tag-green" : "tag-amber";
+  const statusText = e.published ? "Publié" : "À organiser";
+  const myResponse = e.recipients?.find(r => r.id === state.me.id);
+  
+  return `
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="tag ${status}" style="margin-bottom:6px;display:inline-block">${statusText}</div>
+          <h3>${esc(e.title)}</h3>
+          <p class="muted" style="font-size:14px">📅 ${fmtDate(e.date)} ${e.place ? `· 📍 ${esc(e.place)}` : ''}</p>
+        </div>
+        ${isManager ? `<button class="btn btn-soft" data-manage="${e.id}">Gérer</button>` : ''}
+      </div>
+      ${isExtraView && myResponse ? `
+        <div style="margin-top:12px;padding:12px;background:#f8fafc;border-radius:12px">
+          <div class="row"><span>Ma réponse :</span> <b>${myResponse.status === 'yes' ? '✅ Disponible' : myResponse.status === 'no' ? '❌ Indisponible' : '⏳ En attente'}</b></div>
+          ${myResponse.status !== 'no' && !e.published ? `
+            <div class="row" style="margin-top:10px">
+              <button class="btn btn-success" style="flex:1" data-respond="${e.id}|yes">Oui</button>
+              <button class="btn btn-danger" style="flex:1" data-respond="${e.id}|no">Non</button>
+            </div>
+          ` : ''}
+          ${e.published && myResponse.selected ? `
+            <div style="margin-top:12px;border-top:1px solid #e2e8f0;padding-top:12px">
+              <p class="tag tag-blue" style="display:inline-block;margin-bottom:8px">Tu es retenu(e)</p>
+              ${vehicleList(e.vehicles)}
+              <button class="btn btn-soft btn-block" data-chat="${e.id}">💬 Discussion</button>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+      ${isManager ? `
+        <div class="row" style="margin-top:12px;font-size:13px;color:var(--muted)">
+          <span>👥 ${e.recipients?.length || 0} invités</span>
+          <span>🚚 ${e.vehicles?.length || 0} véhicules</span>
+        </div>
+      ` : ''}
+    </div>`;
+}
+
+function groupCard(g) {
+  const myMember = g.members.find(m => m.id === state.me.id);
+  const status = myMember?.response === 'yes' ? 'tag-green' : myMember?.response === 'no' ? 'tag-red' : 'tag-amber';
+  return `
+    <div class="card">
+      <div class="row">
+        <div><h3>Journée du ${fmtDate(g.date)}</h3><p class="muted">Réponse globale pour les prestations de ce jour</p></div>
+        <span class="tag ${status}">${myMember?.response === 'yes' ? 'Oui' : myMember?.response === 'no' ? 'Non' : '?'}</span>
+      </div>
+      ${!myMember?.response ? `
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-success btn-block" data-group-resp="${g.id}|yes">Je suis disponible</button>
+          <button class="btn btn-danger btn-block" data-group-resp="${g.id}|no">Je ne suis pas libre</button>
+        </div>
+      ` : ''}
+    </div>`;
+}
+
+function vehicleList(vehicles) {
+  if (!vehicles?.length) return '<p class="muted">Transports non définis.</p>';
+  return vehicles.map(v => {
+    const isMine = v.people?.some(p => p.id === state.me.id);
+    const crew = v.people.map(p => p.name).join(", ");
+    return `
+      <div class="vehicle-card ${isMine ? 'mine' : ''}">
+        <div class="row"><b>${v.vehicle_type === 'Camion' ? '🚚' : '🚗'} ${v.vehicle_type}</b> ${isMine ? '<span class="tag tag-green">Ton véhicule</span>' : ''}</div>
+        <div class="row" style="margin-top:6px;font-size:14px;color:var(--muted)">
+          <span>⏰ ${v.departure_time}</span>
+          ${v.arrival_time ? `<span>🏁 ${v.arrival_time}</span>` : ''}
+        </div>
+        ${crew ? `<div style="margin-top:8px;font-size:13px">👥 ${esc(crew)}</div>` : ''}
+      </div>`;
+  }).join("");
+}
+
+/* --- ACTIONS --- */
+async function bootstrap() {
+  try {
+    const data = await api("bootstrap");
+    state.me = data.me; state.events = data.events; state.people = data.people; state.groups = data.groups;
+    render();
+    $("logout").classList.remove("hidden");
+    $("logout").onclick = () => { localStorage.removeItem("xp_session"); location.reload(); };
+  } catch (e) {
+    localStorage.removeItem("xp_session");
+    loginView($("app"));
+  }
+}
+
+function bindManagerActions() {
+  $("createGroupBtn").onclick = () => toast("Fonctionnalité de création de groupe à implémenter dans cette vue épurée (voir code original pour logique complète)");
+  document.querySelectorAll("[data-manage]").forEach(b => b.onclick = () => toast("Ouverture gestion prestation " + b.dataset.manage));
+  document.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => openChat(b.dataset.chat));
+}
+
+function bindExtraActions() {
+  document.querySelectorAll("[data-respond]").forEach(b => b.onclick = async () => {
+    const [id, resp] = b.dataset.respond.split("|");
+    try { await api("respond", { event_id: id, response: resp }); toast("Réponse enregistrée"); render(); } catch(e){}
+  });
+  document.querySelectorAll("[data-group-resp]").forEach(b => b.onclick = async () => {
+    const [id, resp] = b.dataset.groupResp.split("|");
+    try { await api("group_respond", { group_id: id, response: resp }); toast("Réponse enregistrée"); render(); } catch(e){}
+  });
+  document.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => openChat(b.dataset.chat));
+}
+
+/* --- CHAT SIMPLE --- */
+function openChat(eventId) {
+  const panel = document.createElement("div");
+  panel.className = "chat-panel";
+  panel.innerHTML = `
+    <div class="chat-header"><b>Discussion</b><button id="closeChat">✕</button></div>
+    <div class="chat-body" id="chatBody"><p class="muted">Chargement...</p></div>
+    <div class="chat-input-area"><input id="chatInput" class="input" placeholder="Message..."><button class="btn btn-primary" id="chatSend">Envoyer</button></div>
+  `;
+  document.body.appendChild(panel);
+  $("closeChat").onclick = () => panel.remove();
+  // Logique de chargement chat à connecter avec api("chat_list") et api("chat_send")
+  toast("Chat ouvert (logique à connecter)");
+}
+
+/* --- INIT --- */
+if (state.token) bootstrap();
+else render();
+setInterval(() => { if(state.token) bootstrap() }, 30000); // Refresh auto
+</script>
+</body>
+</html>
